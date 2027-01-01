@@ -6,12 +6,13 @@ import { useEffect } from "react";
 import { useLocale } from "@/lib/i18n";
 import { AuthShell } from "../../components/auth/auth-shell";
 import { LoadingScreen } from "../../components/loading-screen";
+import { LocalServiceDown } from "../../components/local-service-down";
 import { RegisterForm } from "../../components/register-form";
 import { useAuth } from "../../lib/auth-context";
 
 export default function RegisterPage() {
   const { t } = useLocale();
-  const { user, loading } = useAuth();
+  const { user, loading, localServiceDown } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
@@ -21,6 +22,9 @@ export default function RegisterPage() {
   }, [user, loading, router]);
 
   if (loading || user) return <LoadingScreen />;
+
+  // 本地安装版没有注册这回事：停在这里只说明本地栈没起来。
+  if (localServiceDown) return <LocalServiceDown />;
 
   return (
     <AuthShell
