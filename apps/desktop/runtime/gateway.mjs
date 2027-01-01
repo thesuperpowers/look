@@ -83,7 +83,7 @@ function corsHeaders(origin) {
   };
   if (origin) {
     headers['Access-Control-Allow-Origin'] = origin;
-    headers['Vary'] = 'Origin';
+    headers.Vary = 'Origin';
   }
   return headers;
 }

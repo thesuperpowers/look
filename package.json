@@ -32,5 +32,13 @@
   },
   "author": {
     "name": "thesuperpowers"
+  },
+  "pnpm": {
+    "overrides": {
+      "vite": "^7.3.8",
+      "ws": "^8.23.2",
+      "domutils": "^4.1.0",
+      "parse5": "^8.1.1"
+    }
   }
 }
