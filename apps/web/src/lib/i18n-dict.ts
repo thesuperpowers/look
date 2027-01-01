@@ -8,6 +8,23 @@ export const EN_DICT: Record<string, string> = {
   "还没定字体": "No fonts yet",
   "还没填颜色": "No colors yet",
   "去编辑": "Edit",
+  "本地服务离线": "LOCAL SERVICE OFFLINE",
+  "本地服务没有启动": "The local service isn't running",
+  "Look 的数据服务（网关和数据库）没有起来，所以现在读不到任何内容。这不是登录问题——本地版没有账号体系，不需要登录，也没有邮箱验证。":
+    "Look's data services (gateway and database) failed to start, so nothing can be loaded right now. This is not a login problem — the local build has no accounts, no sign-in, and no email verification.",
+  "网页界面": "Page",
+  "本地网关": "Local gateway",
+  "数据接口": "Data API",
+  "检测中": "Checking",
+  "重新连接": "Reconnect",
+  "复制日志路径": "Copy log path",
+  "常见原因": "Common causes",
+  "端口被占用：3100 / 54321 / 54322 任意一个被别的程序占着，整套服务都起不来。":
+    "Port conflict: if anything else holds 3100 / 54321 / 54322, the whole local stack fails to start.",
+  "旧数据残留：之前装过 Look，删掉整个 %APPDATA%\\Look 目录再重新打开。":
+    "Stale data: if Look was installed before, delete the whole %APPDATA%\\Look folder and reopen the app.",
+  "被杀软拦截：数据库进程被安全软件挡住时，日志里会有 initdb 或 postgres 的报错。":
+    "Blocked by antivirus: when security software stops the database process, the log shows initdb or postgres errors.",
   "当前套件": "Active kit",
   "建一个": "Create one",
   "还没有品牌套件。": "No brand kit yet.",

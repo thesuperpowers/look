@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { AppSidebar } from "@/components/app-sidebar";
 import { CreditHeaderButton } from "@/components/credits/credit-header-button";
 import { LoadingScreen } from "@/components/loading-screen";
+import { LocalServiceDown } from "@/components/local-service-down";
 import { PageTransition } from "@/components/page-transition";
 import { useAuth } from "@/lib/auth-context";
 import { useLocale } from "@/lib/i18n";
@@ -32,17 +33,22 @@ export default function WorkspaceLayout({
   children: ReactNode;
 }) {
   const { t } = useLocale();
-  const { user, loading } = useAuth();
+  const { user, loading, localServiceDown } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
-    if (!loading && !user) {
+    if (!loading && !localServiceDown && !user) {
       router.replace("/login");
     }
-  }, [loading, user, router]);
+  }, [loading, localServiceDown, user, router]);
 
   if (loading) {
     return <LoadingScreen />;
+  }
+
+  // 本地版没有账号体系：走到这里说明本地栈挂了，别把人送去登录页。
+  if (localServiceDown) {
+    return <LocalServiceDown />;
   }
 
   if (!user) {

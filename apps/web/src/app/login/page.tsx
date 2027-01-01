@@ -5,6 +5,7 @@ import { Suspense, useEffect } from "react";
 
 import { AuthShell } from "../../components/auth/auth-shell";
 import { LoadingScreen } from "../../components/loading-screen";
+import { LocalServiceDown } from "../../components/local-service-down";
 import { LoginForm } from "../../components/login-form";
 import { useAuth } from "../../lib/auth-context";
 
@@ -19,7 +20,7 @@ const CALLBACK_ERROR_MESSAGES: Record<string, string> = {
 };
 
 function LoginPageContent() {
-  const { user, loading } = useAuth();
+  const { user, loading, localServiceDown } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
   const callbackError = searchParams.get("error");
@@ -35,6 +36,10 @@ function LoginPageContent() {
   }, [user, loading, router]);
 
   if (loading || user) return <LoadingScreen />;
+
+  // 本地安装版：登录表单在这里没有意义（没有账号、没有邮件服务），
+  // 出现登录页只可能是本地栈没起来 —— 直接给诊断面板。
+  if (localServiceDown) return <LocalServiceDown />;
 
   return (
     <AuthShell

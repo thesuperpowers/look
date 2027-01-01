@@ -4,6 +4,7 @@ import type { Session, User } from "@supabase/supabase-js";
 import {
   type ReactNode,
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useState,
@@ -16,6 +17,9 @@ interface AuthContextValue {
   session: Session | null;
   loading: boolean;
   signOut: () => Promise<void>;
+  /** 本地模式下网关/数据库不可达。true 时界面必须显示诊断面板，不能显示登录表单。 */
+  localServiceDown: boolean;
+  retryLocalLogin: () => void;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -38,6 +42,33 @@ function autoLoginDisabled(): boolean {
   if (typeof window === "undefined") return false;
   try {
     return window.localStorage.getItem(AUTO_LOGIN_OFF_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * 本地模式下探测网关是否活着。
+ *
+ * 自动登录失败在本地安装版里几乎没有第二种解释：本地栈（网关 / Postgres）
+ * 没起来。这时如果把用户扔到登录表单，他会去点「发送登录链接」—— 而本地
+ * 没有配置邮件服务器，那条路永远走不通，看起来就是「邮箱验证进不去」。
+ *
+ * 用 no-cors 探活：只要能连上就算活着，不关心状态码（跨域也读不到）。
+ */
+async function probeLocalService(): Promise<boolean> {
+  const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (!base) return false;
+  try {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 3000);
+    await fetch(`${base}/auth/v1/health`, {
+      signal: ctl.signal,
+      cache: "no-store",
+      mode: "no-cors",
+    });
+    clearTimeout(timer);
+    return true;
   } catch {
     return false;
   }
@@ -77,6 +108,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const [localServiceDown, setLocalServiceDown] = useState(false);
+  const [retryTick, setRetryTick] = useState(0);
+
+  // 重试 = 重新走一遍 boot：清掉「主动退出」标记，否则自动登录会被自己禁掉。
+  const retryLocalLogin = useCallback(() => {
+    try {
+      window.localStorage.removeItem(AUTO_LOGIN_OFF_KEY);
+    } catch {}
+    setLocalServiceDown(false);
+    setLoading(true);
+    setRetryTick((n) => n + 1);
+  }, []);
 
   useEffect(() => {
     const supabase = getSupabaseBrowserClient();
@@ -109,10 +152,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!stored && LOCAL_MODE && !autoLoginDisabled()) {
       supabase.auth
         .signInWithPassword({ email: LOCAL_EMAIL, password: "local" })
-        .then(({ data, error }) => {
-          if (error || !data.session) return; // 落到常规路径，最终显示登录表单
+        .then(async ({ data, error }) => {
+          if (error || !data.session) {
+            // 本地版没有「密码输错」这种可能：失败基本只有一个原因——本地栈没起来。
+            // 探一次网关，真的是它挂了就把界面切到诊断面板，别让人在登录表单里
+            // 反复点「发送登录链接」（本地没有邮件服务，那条路是死的）。
+            const alive = await probeLocalService();
+            if (!alive && !settled) {
+              settled = true;
+              clearTimeout(authTimeout);
+              setLocalServiceDown(true);
+              setLoading(false);
+            }
+            return; // 网关活着但这次登录没成 → 走常规路径，交给 getSession 收尾
+          }
           clearTimeout(authTimeout);
           settled = true;
+          setLocalServiceDown(false);
           apply(data.session);
         })
         .catch(() => {});
@@ -161,7 +217,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       clearTimeout(authTimeout);
       subscription.unsubscribe();
     };
-  }, []);
+    // retryTick 只用来重跑整个 boot；值本身不参与计算。
+  }, [retryTick]);
 
   async function signOut() {
     const supabase = getSupabaseBrowserClient();
@@ -181,7 +238,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [loading, user]);
 
   return (
-    <AuthContext.Provider value={{ user, session, loading, signOut }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        session,
+        loading,
+        signOut,
+        localServiceDown,
+        retryLocalLogin,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
