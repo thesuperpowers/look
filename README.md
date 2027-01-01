@@ -545,6 +545,18 @@ Contributions welcome!
 4. Push to the branch (`git push origin feat/amazing-feature`)
 5. Open a Pull Request
 
+### 遇到问题 / 想聊点什么
+
+| 你的问题 | 去哪里 |
+|---|---|
+| 装了打不开、报错、行为不对 | [Issues](https://github.com/thesuperpowers/look/issues/new/choose) |
+| 想要某个功能 | [Discussions · Ideas](https://github.com/thesuperpowers/look/discussions/categories/ideas) |
+| 配置 key / 部署卡住了 | [Discussions · Q&A](https://github.com/thesuperpowers/look/discussions/categories/q-a) |
+| 想秀一下自己做的作品 | [Discussions · Show and tell](https://github.com/thesuperpowers/look/discussions/categories/show-and-tell) |
+| 版本更新 | [Discussions · Announcements](https://github.com/thesuperpowers/look/discussions/categories/announcements) |
+
+提问前先看一眼 [Issues](https://github.com/thesuperpowers/look/issues) 和 [Discussions](https://github.com/thesuperpowers/look/discussions) 里有没有同样的问题——这是个自托管项目，大部分「跑不起来」的问题都出在自己的 key 或环境变量上。
+
 ---
 
 ## 📄 License
